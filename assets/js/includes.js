@@ -64,8 +64,18 @@
   const CONTACT_URL = "/contact.html";
   const CHAT_LOAD_TIMEOUT_MS = 12000;
 
+  // A page-level Content-Security-Policy that does not allow Tawk.to
+  // would block the chat script, so the chat control is not offered
+  // there. The policy is never relaxed to make chat work.
+  function cspAllowsChat() {
+    const meta = document.querySelector('meta[http-equiv="Content-Security-Policy" i]');
+    if (!meta) return true;
+    return /tawk\.to/i.test(meta.getAttribute("content") || "");
+  }
+
   function buildChatControl() {
     if (document.getElementById("chatLauncher")) return;
+    if (!cspAllowsChat()) return;
 
     const launcher = document.createElement("button");
     launcher.type = "button";
