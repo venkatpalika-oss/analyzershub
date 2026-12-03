@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Owner gate verifier (PROPOSAL, AH-G1R4). Runs from the trusted base branch.
+# Owner gate verifier. Runs from the trusted base branch (main).
 # Never checks out or executes pull request code: it fetches one tag object
 # (and the commit it names) into an empty repository and verifies it.
 #

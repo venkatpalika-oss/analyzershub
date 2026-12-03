@@ -1,4 +1,5 @@
-# Owner gate (PROPOSAL, AH-G1R5). Not installed. Requires separate approval.
+# Owner gate. Inactive until the owner merges this file to main and creates
+# the Owner Gate App and the main-only "owner-gate" environment.
 #
 # A PR passes only when its exact head commit carries an annotated tag
 # owner-authorize/pr-<N>/<head SHA>, signed with an owner SSH key listed in
@@ -16,20 +17,16 @@
 #   The ruleset must require "Owner gate" from that App, not from any source.
 # - Before verifying, the gate publishes a new in-progress check, so an
 #   earlier success on the same commit stops counting while it re-checks.
-#   Known gap: if the App token cannot be created, nothing new is published
-#   and an earlier result on that commit stands (see the R5 report).
+#   Known gaps (see .github/owner-gate/README.md): if the App token cannot
+#   be created, or the open-PR list cannot be read, nothing new is published
+#   and an earlier result on an unchanged commit stands.
 name: Owner gate
 
 on:
   pull_request_target:
     types: [opened, reopened, synchronize, ready_for_review, edited, labeled, unlabeled]
     branches: [main]
-  workflow_dispatch:
-    inputs:
-      pr:
-        description: PR number to re-check, or "all" for every open PR to main
-        required: true
-        type: string
+  workflow_dispatch:   # manual re-check (after pushing or deleting a signed tag)
   schedule:
     - cron: "*/15 * * * *"   # re-check open PRs (revoked keys, deleted or replaced tags)
 
@@ -37,16 +34,19 @@ permissions:
   contents: read
   pull-requests: read
 
+# One run at a time for the whole repository, never cancelled by a newer
+# run. Every run re-checks all open PRs, so a queued run that GitHub drops
+# in favour of a newer one loses nothing.
 concurrency:
-  group: owner-gate-${{ github.event.pull_request.number || inputs.pr || 'sweep' }}
-  cancel-in-progress: true
+  group: owner-gate
+  cancel-in-progress: false
 
 jobs:
   verify:
     name: Owner gate runner
     if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     environment: owner-gate
     steps:
       - name: Check out the gate policy from main only
@@ -72,8 +72,6 @@ jobs:
           CHECK_TOKEN: ${{ steps.app.outputs.token }}
           POLICY_DIR: ${{ github.workspace }}/.github/owner-gate
           STATE_FILE: ${{ runner.temp }}/owner-gate-open-checks
-          PR_LIST: ${{ github.event.pull_request.number || (inputs.pr != 'all' && inputs.pr) || '' }}
-          MODE: ${{ (github.event_name == 'schedule' || inputs.pr == 'all') && 'all-open' || 'listed' }}
         run: bash "$POLICY_DIR/gate.sh"
 
       - name: Fail any check left in progress (cancelled or errored run)
