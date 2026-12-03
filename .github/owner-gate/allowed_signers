@@ -1,0 +1,4 @@
+# Owner signing keys trusted by the Owner gate. One line per key:
+#   <principal> namespaces="git" ssh-ed25519 AAAA...
+# The owner adds the line from their own computer (see the setup guide)
+# and compares the fingerprint before merging. Never add a key Claude made.

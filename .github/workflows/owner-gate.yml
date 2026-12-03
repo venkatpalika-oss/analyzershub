@@ -1,0 +1,83 @@
+# Owner gate. Inactive until the owner merges this file to main and creates
+# the Owner Gate App and the main-only "owner-gate" environment.
+#
+# A PR passes only when its exact head commit carries an annotated tag
+# owner-authorize/pr-<N>/<head SHA>, signed with an owner SSH key listed in
+# .github/owner-gate/allowed_signers on main, whose signed message names this
+# repository, PR and head. Labels, comments, reviews and "Verified" badges
+# never authorize anything.
+#
+# Trust:
+# - Every trigger below runs the workflow file from main: pull_request_target,
+#   schedule, and workflow_dispatch (accepted only when started on main).
+#   PR code is never checked out or executed.
+# - The result is a check run named "Owner gate" published by a dedicated,
+#   owner-created GitHub App with Checks: write only. Its private key lives
+#   only in the "owner-gate" environment, restricted to the main branch.
+#   The ruleset must require "Owner gate" from that App, not from any source.
+# - Before verifying, the gate publishes a new in-progress check, so an
+#   earlier success on the same commit stops counting while it re-checks.
+#   Known gaps (see .github/owner-gate/README.md): if the App token cannot
+#   be created, or the open-PR list cannot be read, nothing new is published
+#   and an earlier result on an unchanged commit stands.
+name: Owner gate
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review, edited, labeled, unlabeled]
+    branches: [main]
+  workflow_dispatch:   # manual re-check (after pushing or deleting a signed tag)
+  schedule:
+    - cron: "*/15 * * * *"   # re-check open PRs (revoked keys, deleted or replaced tags)
+
+permissions:
+  contents: read
+  pull-requests: read
+
+# One run at a time for the whole repository, never cancelled by a newer
+# run. Every run re-checks all open PRs, so a queued run that GitHub drops
+# in favour of a newer one loses nothing.
+concurrency:
+  group: owner-gate
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Owner gate runner
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: owner-gate
+    steps:
+      - name: Check out the gate policy from main only
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: .github/owner-gate
+          sparse-checkout-cone-mode: false
+
+      - name: Get a check-writing token for the Owner Gate App
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.OWNER_GATE_CLIENT_ID }}
+          private-key: ${{ secrets.OWNER_GATE_PRIVATE_KEY }}
+          permission-checks: write
+
+      - name: Verify and publish the "Owner gate" check
+        env:
+          REPOSITORY: ${{ github.repository }}
+          READ_TOKEN: ${{ github.token }}
+          CHECK_TOKEN: ${{ steps.app.outputs.token }}
+          POLICY_DIR: ${{ github.workspace }}/.github/owner-gate
+          STATE_FILE: ${{ runner.temp }}/owner-gate-open-checks
+        run: bash "$POLICY_DIR/gate.sh"
+
+      - name: Fail any check left in progress (cancelled or errored run)
+        if: always() && steps.app.outputs.token != ''
+        env:
+          REPOSITORY: ${{ github.repository }}
+          CHECK_TOKEN: ${{ steps.app.outputs.token }}
+          STATE_FILE: ${{ runner.temp }}/owner-gate-open-checks
+        run: bash "${{ github.workspace }}/.github/owner-gate/cleanup.sh"
