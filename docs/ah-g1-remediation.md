@@ -131,7 +131,24 @@ normalized to `/`) + 4 missing-fragment fixes outside the AH-G0 definition.
 - Optional: generic pH calibration and pH sensor-failure guides, guides hub,
   guides/ph hub, case-studies hub, About page, AMETEK flash-point page.
 
-## Chat, CSP and privacy
+## AH-G1R3 changes
+
+- Live chat is switched off: `CHAT_ENABLED = false` in `assets/js/includes.js`.
+  No chat control is created and nothing is requested from Tawk.to. The
+  click-to-load consent flow below is kept for reactivation.
+- **Future task (not scheduled): Tawk.to reactivation.** Needs a real-browser
+  check (desktop Chrome, iPhone Safari, Android Chrome) of the consent flow,
+  the real widget, the fallback and keyboard use, then owner approval, a
+  privacy page update, and `CHAT_ENABLED = true`.
+- `privacy.html` added (owner-approved exception to the no-new-pages rule),
+  using the disclaimer page layout and linked from the shared footer. It is
+  not in the sitemap. Pages that use inline headers and footers (for example
+  the Agilent 8860/8890 pages) do not show the footer link; that is part of
+  the AH-G2 chrome work.
+- `.github/workflows/site-checks.yml` runs the four checks on pull requests to
+  `main` (status check "Site checks").
+
+## Chat, CSP and privacy (AH-G1, before chat was switched off)
 
 - Tawk.to is click-to-load: verified in a browser (local server, Tawk.to
   stubbed or blocked) that no request is made on load, on opening the panel or
