@@ -60,6 +60,11 @@
   // "Start chat". If the service cannot load, the visitor is sent to
   // the existing contact page instead.
   // ===============================
+  // Live chat is switched off until a real-browser check of Tawk.to has
+  // been done and the owner approves reactivation (AH-G1R3). While false,
+  // no chat control is created and nothing is requested from Tawk.to.
+  // The consent flow below is kept unchanged for reactivation.
+  const CHAT_ENABLED = false;
   const TAWK_SRC = "https://embed.tawk.to/696fcb3342ecbe197dd05907/1jfeb3gfu";
   const CONTACT_URL = "/contact.html";
   const CHAT_LOAD_TIMEOUT_MS = 12000;
@@ -74,6 +79,7 @@
   }
 
   function buildChatControl() {
+    if (!CHAT_ENABLED) return;
     if (document.getElementById("chatLauncher")) return;
     if (!cspAllowsChat()) return;
 
