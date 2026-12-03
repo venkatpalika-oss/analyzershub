@@ -38,6 +38,8 @@ Each destination names the same manufacturer, model and subject as the link.
 | `analyzers/yokogawa/zr22g.html` | `/analyzers/yokogawa/zr22g/` | 4 |
 | `analyzers/yokogawa/tdls8000.html` | `/analyzers/yokogawa/tdls8000/` | 4 |
 | `analyzers/yokogawa/ox400.html` | `/analyzers/yokogawa/ox400/` | 1 |
+| `analyzers/yokogawa/ox400/alarms/` (Open OX400 Alarms, on `alarms/yokogawa/index.html`) | `/alarms/yokogawa/alarm-codes/ox400-alarm-codes.html` ("Yokogawa OX400 Alarm Codes"), restored after owner review | 1 |
+| `analyzers/yokogawa/tdls8000/alarms/` (Open TDLS8000 Alarms, same page) | `/analyzers/yokogawa/tdls8000/` (TDLS8000 model page, which links its alarm and troubleshooting pages), restored after owner review | 1 |
 | `sitrans-cv.html` (gc/sitrans-cv/alarms) | `/analyzers/siemens/gc/sitrans-cv/` | 5 |
 | `analyzers/siemens/maxum-ii/alarms/{carrier-pressure-low, oven-temperature-fault, valve-actuation-fault}.html` | same file names in `/analyzers/siemens/gc/maxum-ii/alarms/` | 4 |
 | `analyzers/siemens/maxum-ii/alarms/detector-not-ready{,-baseline-fault}.html` | `/analyzers/siemens/gc/maxum-ii/alarms/detector-not-ready.html` ("Detector Not Ready / Baseline Fault") | 2 |
@@ -59,8 +61,6 @@ diagnostic content was written.
 | `analyzers/abb/az20/alarms/index.html` | `analyzers/abb/az20/alarms/{calibration-fault, heater-fault, reference-gas-fault, sensor-fault, no-oxygen-signal}.html` | 5 alarm names | Kept as plain list text | Yes, if AZ20 alarm guidance is in scope (needs reviewed source) |
 | `analyzers/abb/az30/alarms/index.html` | `.../az30/alarms/{no-oxygen-signal, heater-fault, calibration-fault, low-sensor-response, reference-gas-fault}.html` | 5 alarm names | Kept as plain list text | Same as AZ20 |
 | `analyzers/abb/az40/alarms/index.html` | `.../az40/alarms/{no-signal, low-signal-strength, calibration-fault, purge-fault}.html` | 4 alarm names | Kept as plain list text | Same as AZ20 |
-| `alarms/yokogawa/index.html` | `analyzers/yokogawa/ox400/alarms/` | Open OX400 Alarms → | Button removed; card text kept | Possibly: an OX400 alarm hub (pages exist under `alarms/yokogawa/`, no hub) |
-| `alarms/yokogawa/index.html` | `analyzers/yokogawa/tdls8000/alarms/` | Open TDLS8000 Alarms → | Button removed; card text kept | Possibly: a TDLS8000 alarm hub |
 | `analyzers/ametek/index.html` | `analyzers/ametek/flash-point/` | Open Analyzer → | Button removed; card text kept | Owner to confirm whether an AMETEK flash point page is intended (`analyzers/flash-point/` does not name AMETEK) |
 | `analyzers/yokogawa/ph/flxa402/flxa402.html` | `guides/ph/ph-sensor-failures.html` | Common pH Sensor Failures → | Button removed | Optional guide |
 | `analyzers/yokogawa/ph/index.html` | `guides/ph/ph-calibration-guide.html`, `guides/ph/ph-sensor-failures.html` | two guide titles | List items removed (an unlinked guide title would imply the guide exists) | Optional guides |
@@ -107,6 +107,83 @@ diagnostic content was written.
    not publish files starting with `_` (live URL returns 404), and
    `scripts/check-seo.py` asserts its location. It is classified as a
    non-public template in `scripts/check-links.py`.
+
+9. The OX400 card on `alarms/yokogawa/index.html` says "In-situ" while other
+   OX400 pages describe a sampled-gas analyzer. Text unchanged; AH-G3 review.
+10. "pH Calibration – Step by Step" could point to the model-specific
+    `/analyzers/yokogawa/ph/flxa402/calibration.html`, but the list item on the
+    generic pH hub promises a generic guide. Not restored; owner decision.
+
+## Reconciliation of the 240 baseline references
+
+`/mnt/project-files/analyzershub-ah-g1/reference-reconciliation.csv` maps every
+baseline row to the commit that resolved it. 240 = 35 legacy hrefs (13cd7a2)
++ 14 references on the Agilent 8860/8890 pages fixed by the `<base>` change
+alone (13cd7a2, href unchanged) + 66 (f60fdd3) + 82 (a68727a) + 43 (f5345cf).
+The remediation register has 250 actions: 240 − 14 (no href edit) + 20 "Home"
+links that resolved to a folder index rather than the homepage (not broken,
+normalized to `/`) + 4 missing-fragment fixes outside the AH-G0 definition.
+
+## Technical-content backlog (not written in AH-G1)
+
+- ABB AZ20 (5), AZ30 (5), AZ40 (4) alarm topics are listed as plain text with
+  no pages. Each needs reviewed source material before a page is written.
+- Optional: generic pH calibration and pH sensor-failure guides, guides hub,
+  guides/ph hub, case-studies hub, About page, AMETEK flash-point page.
+
+## Chat, CSP and privacy
+
+- Tawk.to is click-to-load: verified in a browser (local server, Tawk.to
+  stubbed or blocked) that no request is made on load, on opening the panel or
+  after "Not now"; exactly one script after "Start chat" even after repeated
+  clicks; a contact-form fallback on load error and after 12 s.
+- Three blog posts (`analyzer-reliability-vs-accuracy`,
+  `analyzer-sampling-systems-explained`, `why-cems-exists-origin-significance`)
+  and the blog template set a meta CSP with `script-src 'self' 'unsafe-inline'`.
+  The chat control is not offered on those pages; the CSP is unchanged. To
+  offer chat there later, the policy would need `https://*.tawk.to` in
+  script-src, connect-src (plus `wss://*.tawk.to`), frame-src, img-src,
+  style-src and font-src. Not added.
+- GitHub Pages sends no site-wide CSP header for this site (none can be
+  configured); the live headers were not checked from this environment.
+
+## AH-G2 items recorded from the review
+
+- Mobile header is 214 px tall at 375 px (nav wraps to three rows); compact
+  mobile header and an accessible hamburger (button, aria-expanded, focus
+  order) are needed, with one nav source for desktop and mobile.
+- Chat consent panel at 375 px covers part of the page content; the launcher
+  overlaps the last card. Usable, but should be reviewed with the header.
+- `.btn:focus` uses `outline:none` with an 18% alpha ring; the focus indicator
+  is faint site-wide. Keyboard operation works; visibility is a design fix.
+
+## Checker coverage and exclusions
+
+`scripts/check-links.py` checks every tracked `.html` file. Exclusions:
+- Pages: `includes/header.html`, `includes/footer.html` (checked in each
+  page's context instead), `blog/_blog-template.html` (not published).
+  `ai/index.html` and `sitrans-cv/alarms-old.html` are classified "retired"
+  but still checked.
+- URL schemes skipped: `mailto:`, `tel:`, `javascript:`, `data:`, `blob:`;
+  values containing `${` or `{{` (script templates).
+- External URLs are not fetched (only legacy `*.github.io` and forbidden
+  third-party script hosts are flagged).
+- Stylesheet `url()` references are warnings only (one known case, note 5).
+- Links created by script at runtime are checked only when they appear as
+  `href="..."` in inline script source.
+
+Enforcement: the repository has no pull-request CI (only GitHub's
+`pages-build-deployment` on `main`), so the checker is not enforced before
+merge. A workflow running the four scripts on pull requests, plus a required
+status check in branch protection, would enforce it; neither was added
+(governance change needs approval). Branch protection could not be read from
+this environment.
+
+## Rollback
+
+Before merge: close PR #4 or delete the branch; production is unaffected.
+After a merge: `git revert -m 1 <merge commit>` on `main`, and GitHub Pages
+redeploys the previous state.
 
 ## Privacy changes needing separate approval
 
