@@ -49,10 +49,6 @@
   else if (path.includes("/blog/")) key = "blog";
   else if (path.includes("/contact")) key = "contact";
   else if (path.includes("/disclaimer")) key = "disclaimer";
-  else if (
-    path.endsWith("/analyzershub/") ||
-    path.endsWith("/analyzershub/index.html")
-  ) key = "home";
 
   document.querySelectorAll(".site-nav a[data-nav]").forEach(a => {
     a.classList.toggle("active", a.getAttribute("data-nav") === key);
