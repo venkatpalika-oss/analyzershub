@@ -27,3 +27,23 @@ Validate with `python3 scripts/check-seo.py` and
 `python3 scripts/check-isolation.py`. This change does not configure hosting
 redirects or submit the sitemap to a search engine. After deployment, verify
 HTTP status, canonical tags and social-image delivery on the public domain.
+
+## Internal reference checks (AH-G1)
+
+`python3 scripts/check-links.py` resolves every internal reference the way
+GitHub Pages serves the site from the root of `https://analyzershub.com/`:
+anchors, stylesheets, scripts, images (including image format), the shared
+header/footer includes and the links inside them as seen from each page,
+generated breadcrumb links, `#fragments`, clean URLs and directory
+redirects, case-sensitive paths, and legacy `/analyzershub/` or `github.io`
+deployment URLs. A page without `<base>` passes when its URLs are
+root-relative. It also fails on automatically loaded Tawk.to or
+utteranc.es scripts. Non-page HTML files are classified explicitly in
+`CLASSES` (include fragments, the unpublished blog template, retired
+pages); there are no wildcard exclusions. Regression tests:
+`python3 scripts/test_check_links.py`.
+
+Live chat is click-to-load: `assets/js/includes.js` shows a "Live chat"
+control and requests nothing from Tawk.to until the visitor presses
+"Start chat". The AH-G1 remediation record is in
+`docs/ah-g1-remediation.md`.

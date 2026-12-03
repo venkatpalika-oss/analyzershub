@@ -1,0 +1,37 @@
+# Runs the AnalyzersHub site checks on every pull request to main.
+# Read-only: no deployment, no secrets, no merge.
+name: Site checks
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Site checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out the pull request
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Internal references
+        run: python3 scripts/check-links.py
+
+      - name: Link checker regression tests
+        run: python3 scripts/test_check_links.py
+
+      - name: SEO foundation
+        run: python3 scripts/check-seo.py
+
+      - name: Repository isolation
+        run: python3 scripts/check-isolation.py
