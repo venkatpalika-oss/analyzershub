@@ -1,0 +1,2 @@
+# Revoked signing keys (public key lines). A key listed here never passes,
+# even if it is still in allowed_signers.
